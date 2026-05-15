@@ -1,7 +1,7 @@
 const days = ['mon','tue','wed','thu','fri'];
-const labels = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
 const sessions = ['am','pm'];
 const rooms = Array.from({ length: 16 }, (_, i) => i + 1);
+const isAdmin = document.body.dataset.mode === 'admin';
 
 const sample = {
   '2-mon-am': 'HK(D)', '2-mon-pm': 'HK',
@@ -45,6 +45,8 @@ const weekPicker = document.getElementById('weekPicker');
 const searchBox = document.getElementById('searchBox');
 const saveStatus = document.getElementById('saveStatus');
 const notes = document.getElementById('notes');
+let currentData = { entries: { ...sample }, notes: '' };
+let saveTimer;
 
 function mondayOf(date) {
   const d = new Date(date);
@@ -52,19 +54,68 @@ function mondayOf(date) {
   d.setDate(d.getDate() - day + 1);
   return d.toISOString().slice(0, 10);
 }
-function keyPrefix() { return `gp-rota:${weekPicker.value}`; }
+
 function cellKey(room, day, session) { return `${room}-${day}-${session}`; }
-function loadData() {
-  const saved = localStorage.getItem(keyPrefix());
-  return saved ? JSON.parse(saved) : { entries: { ...sample }, notes: '' };
+function localKey(week) { return `gp-rota:${week}`; }
+
+function setStatus(message, isError = false) {
+  saveStatus.textContent = message;
+  saveStatus.classList.toggle('error', isError);
 }
-function saveData(data) {
-  localStorage.setItem(keyPrefix(), JSON.stringify(data));
-  saveStatus.textContent = `Saved ${new Date().toLocaleTimeString()}`;
+
+async function requestRota(week, options = {}) {
+  const response = await fetch(`/api/rota/${week}`, {
+    headers: { 'content-type': 'application/json' },
+    ...options
+  });
+  if (!response.ok) {
+    const message = await response.text();
+    throw new Error(message || `Request failed: ${response.status}`);
+  }
+  return response.json();
+}
+
+async function loadData() {
+  const week = weekPicker.value;
+  setStatus('Loading live rota');
+  try {
+    const data = await requestRota(week);
+    currentData = {
+      entries: data.entries || { ...sample },
+      notes: data.notes || ''
+    };
+    localStorage.setItem(localKey(week), JSON.stringify(currentData));
+    setStatus(data.updatedAt ? `Live rota updated ${new Date(data.updatedAt).toLocaleString()}` : 'Live rota loaded');
+  } catch (error) {
+    const saved = localStorage.getItem(localKey(week));
+    currentData = saved ? JSON.parse(saved) : { entries: { ...sample }, notes: '' };
+    setStatus('Using local fallback until Cloudflare API is available', true);
+  }
+}
+
+async function saveData() {
+  if (!isAdmin) return;
+  const week = weekPicker.value;
+  localStorage.setItem(localKey(week), JSON.stringify(currentData));
+  try {
+    const data = await requestRota(week, {
+      method: 'PUT',
+      body: JSON.stringify(currentData)
+    });
+    setStatus(`Saved live ${new Date(data.updatedAt).toLocaleTimeString()}`);
+  } catch (error) {
+    setStatus(error.message.includes('Unauthorized') ? 'Google sign-in required for admin edits' : 'Could not save live rota', true);
+  }
+}
+
+function queueSave() {
+  if (!isAdmin) return;
+  setStatus('Saving...');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveData, 450);
 }
 
 function render() {
-  const data = loadData();
   tbody.innerHTML = '';
   for (const room of rooms) {
     const tr = document.createElement('tr');
@@ -75,29 +126,37 @@ function render() {
     for (const day of days) {
       for (const session of sessions) {
         const td = document.createElement('td');
-        td.contentEditable = 'true';
+        td.className = isAdmin ? 'rota-cell' : 'rota-cell readonly';
+        if (isAdmin) td.contentEditable = 'true';
         td.dataset.key = cellKey(room, day, session);
         td.dataset.slot = `${day}-${session}`;
-        td.textContent = data.entries[td.dataset.key] || '';
-        td.addEventListener('input', () => {
-          const fresh = loadData();
-          fresh.entries[td.dataset.key] = td.textContent.trim();
-          saveData(fresh);
-          highlight();
-        });
+        td.textContent = currentData.entries[td.dataset.key] || '';
+        if (isAdmin) {
+          td.addEventListener('input', () => {
+            currentData.entries[td.dataset.key] = td.textContent.trim();
+            queueSave();
+            highlight();
+          });
+        }
         tr.appendChild(td);
       }
     }
     tbody.appendChild(tr);
   }
-  notes.value = data.notes || '';
+  notes.value = currentData.notes || '';
+  notes.readOnly = !isAdmin;
   highlight();
+}
+
+async function loadAndRender() {
+  await loadData();
+  render();
 }
 
 function highlight() {
   const q = searchBox.value.trim().toLowerCase();
   const bySlot = {};
-  document.querySelectorAll('td[contenteditable="true"]').forEach(td => {
+  document.querySelectorAll('td.rota-cell').forEach(td => {
     td.classList.remove('match', 'duplicate');
     const value = td.textContent.trim().toLowerCase();
     if (q && value.includes(q)) td.classList.add('match');
@@ -113,29 +172,56 @@ function highlight() {
 }
 
 weekPicker.value = mondayOf(new Date());
-render();
+loadAndRender();
 
-weekPicker.addEventListener('change', () => { weekPicker.value = mondayOf(weekPicker.value); render(); });
+weekPicker.addEventListener('change', () => {
+  weekPicker.value = mondayOf(weekPicker.value);
+  loadAndRender();
+});
 searchBox.addEventListener('input', highlight);
-document.getElementById('clearSearch').addEventListener('click', () => { searchBox.value = ''; highlight(); });
-notes.addEventListener('input', () => { const data = loadData(); data.notes = notes.value; saveData(data); });
+document.getElementById('clearSearch').addEventListener('click', () => {
+  searchBox.value = '';
+  highlight();
+});
+
+if (isAdmin) {
+  notes.addEventListener('input', () => {
+    currentData.notes = notes.value;
+    queueSave();
+  });
+}
 
 document.getElementById('prevWeek').addEventListener('click', () => {
-  const d = new Date(weekPicker.value); d.setDate(d.getDate() - 7); weekPicker.value = mondayOf(d); render();
+  const d = new Date(weekPicker.value);
+  d.setDate(d.getDate() - 7);
+  weekPicker.value = mondayOf(d);
+  loadAndRender();
 });
+
 document.getElementById('nextWeek').addEventListener('click', () => {
-  const d = new Date(weekPicker.value); d.setDate(d.getDate() + 7); weekPicker.value = mondayOf(d); render();
+  const d = new Date(weekPicker.value);
+  d.setDate(d.getDate() + 7);
+  weekPicker.value = mondayOf(d);
+  loadAndRender();
 });
-document.getElementById('copyWeek').addEventListener('click', () => {
-  const current = weekPicker.value;
-  const d = new Date(current); d.setDate(d.getDate() - 7);
-  const previousKey = `gp-rota:${mondayOf(d)}`;
-  const previous = localStorage.getItem(previousKey);
-  if (previous) {
-    localStorage.setItem(`gp-rota:${current}`, previous);
-    render();
-    saveStatus.textContent = 'Copied previous week';
-  } else {
-    saveStatus.textContent = 'No previous week saved';
-  }
-});
+
+const copyWeek = document.getElementById('copyWeek');
+if (copyWeek) {
+  copyWeek.addEventListener('click', async () => {
+    const current = weekPicker.value;
+    const d = new Date(current);
+    d.setDate(d.getDate() - 7);
+    try {
+      const previous = await requestRota(mondayOf(d));
+      currentData = {
+        entries: previous.entries || {},
+        notes: previous.notes || ''
+      };
+      render();
+      await saveData();
+      setStatus('Copied previous week to live rota');
+    } catch (error) {
+      setStatus('No previous week found to copy', true);
+    }
+  });
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin - GP Room Rota</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-mode="admin">
+  <header class="topbar">
+    <div>
+      <h1>GP Room Rota</h1>
+      <p>Admin editing for the shared live rota</p>
+    </div>
+    <div class="actions">
+      <span class="badge">Admin</span>
+      <button id="prevWeek">Previous</button>
+      <input id="weekPicker" type="date" />
+      <button id="nextWeek">Next</button>
+      <button id="copyWeek">Copy previous week</button>
+      <button onclick="window.print()">Print</button>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <label>
+      Search initials
+      <input id="searchBox" placeholder="e.g. HK, KDB, DS" />
+    </label>
+    <button id="clearSearch">Clear</button>
+    <span id="saveStatus">Loading live rota</span>
+  </section>
+
+  <main class="card">
+    <div class="table-wrap">
+      <table id="rotaTable">
+        <thead>
+          <tr>
+            <th rowspan="2">Room</th>
+            <th colspan="2">Monday</th>
+            <th colspan="2">Tuesday</th>
+            <th colspan="2">Wednesday</th>
+            <th colspan="2">Thursday</th>
+            <th colspan="2">Friday</th>
+          </tr>
+          <tr>
+            <th>AM</th><th>PM</th>
+            <th>AM</th><th>PM</th>
+            <th>AM</th><th>PM</th>
+            <th>AM</th><th>PM</th>
+            <th>AM</th><th>PM</th>
+          </tr>
+        </thead>
+        <tbody id="rotaBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <section class="notes card">
+    <h2>Notes</h2>
+    <textarea id="notes" placeholder="Add weekly notes for doctors or admin staff..."></textarea>
+  </section>
+
+  <footer>
+    <p>Changes save to Cloudflare D1 and update the live clinician rota.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -7,6 +7,7 @@
   --accent: #2364aa;
   --accent-soft: #e7f0ff;
   --warn: #fff1b8;
+  --danger: #b00020;
 }
 
 * { box-sizing: border-box; }
@@ -53,16 +54,26 @@ button {
 }
 
 button:hover { filter: brightness(0.95); }
+button:disabled { cursor: wait; opacity: 0.7; }
+
+.badge {
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-weight: 700;
+}
 
 .toolbar { padding: 16px 24px; }
 .toolbar label { display: flex; gap: 8px; align-items: center; color: var(--muted); }
 #saveStatus { color: var(--muted); margin-left: auto; }
+#saveStatus.error { color: var(--danger); font-weight: 700; }
 
 .card {
   margin: 0 24px 18px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
 }
@@ -72,20 +83,25 @@ table { width: 100%; border-collapse: collapse; min-width: 980px; }
 th, td { border: 1px solid var(--line); text-align: center; }
 th { background: #eef3fa; padding: 10px; font-size: 14px; }
 td.room { background: #f8fafc; font-weight: bold; width: 70px; }
-td[contenteditable="true"] {
+td.rota-cell {
   min-width: 90px;
   height: 44px;
   padding: 8px;
   outline: none;
   font-weight: 700;
 }
-td[contenteditable="true"]:focus { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+td.rota-cell[contenteditable="true"]:focus {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+td.readonly { color: #26354d; }
 td.match { background: var(--warn); }
-td.duplicate { color: #b00020; text-decoration: underline; }
+td.duplicate { color: var(--danger); text-decoration: underline; }
 
 .notes { padding: 18px; }
 .notes h2 { margin-top: 0; }
 .notes textarea { width: 100%; min-height: 95px; resize: vertical; }
+.notes textarea[readonly] { color: var(--text); background: #f8fafc; }
 footer { padding: 0 24px 24px; }
 
 @media (max-width: 760px) {
@@ -100,5 +116,5 @@ footer { padding: 0 24px 24px; }
   .topbar { border: 0; padding: 0 0 12px; }
   .card { margin: 0; box-shadow: none; border: 0; }
   table { min-width: 0; font-size: 11px; }
-  td[contenteditable="true"] { height: 30px; padding: 4px; }
+  td.rota-cell { height: 30px; padding: 4px; }
 }

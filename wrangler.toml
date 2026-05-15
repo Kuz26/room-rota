@@ -1,0 +1,8 @@
+name = "room-rota"
+compatibility_date = "2026-05-15"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "room-rota"
+database_id = "f045501c-802c-4df0-a738-eb4d86c3cd59"

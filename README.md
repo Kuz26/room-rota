@@ -1,31 +1,46 @@
-# GP Room Rota Mock
+# GP Room Rota
 
-A no-login static mock web app for a GP practice room rota.
+Cloudflare Pages app for a GP practice room rota.
 
-## Features
+## What this version does
 
-- Monday to Friday rota
-- AM / PM sessions
-- Rooms 1 to 16
-- Editable cells
-- Search by doctor initials
-- Duplicate-session warning
-- Copy previous week
-- Print view
-- Saves changes locally in the browser using `localStorage`
+- Clinicians use `index.html` as the public read-only live rota.
+- Admin staff use `admin.html` to edit the shared rota.
+- Rota data is stored centrally in Cloudflare D1.
+- Admin writes are protected by Cloudflare Access Google authentication.
+- GitHub commits can deploy automatically through Cloudflare Pages.
 
-## GitHub Pages hosting
+## Cloudflare resources
 
-1. Create a new GitHub repository, for example `gp-rota-mock`.
-2. Upload these files: `index.html`, `styles.css`, `app.js`, and `README.md`.
-3. Go to **Settings → Pages**.
-4. Under **Build and deployment**, choose **Deploy from a branch**.
-5. Select branch `main` and folder `/root`.
-6. Save.
-7. GitHub will give you a live link.
+- D1 database: `room-rota`
+- D1 database ID: `f045501c-802c-4df0-a738-eb4d86c3cd59`
+- Pages project name: `room-rota`
 
-## Important note
+## Cloudflare Pages settings
 
-This version has no backend and no login. Each device/browser stores its own rota locally, so it is a mock only.
+Use these when connecting the GitHub repository to Cloudflare Pages:
 
-For a shared live rota, the next step would be Cloudflare Pages + Cloudflare Workers + D1.
+- Framework preset: None
+- Build command: leave blank
+- Build output directory: `.`
+- Production branch: `main`
+
+The D1 binding must be named `DB`.
+
+## Google authentication for admin staff
+
+Enable Cloudflare Zero Trust Access, then add a self-hosted application for:
+
+```text
+https://YOUR-DOMAIN/admin.html
+```
+
+Use Google as the identity provider and allow only the admin staff emails or your Google Workspace domain.
+
+For extra protection, set the Pages environment variable `ADMIN_EMAILS` to a comma-separated list:
+
+```text
+admin1@example.com,admin2@example.com
+```
+
+If `ADMIN_EMAILS` is not set, any user authenticated by Cloudflare Access can edit.

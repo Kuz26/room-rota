@@ -6,17 +6,16 @@
   <title>GP Room Rota</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body data-mode="view">
   <header class="topbar">
     <div>
       <h1>GP Room Rota</h1>
-      <p>Weekly room allocation for doctors</p>
+      <p>Weekly room allocation for clinicians</p>
     </div>
     <div class="actions">
-      <button id="prevWeek">← Previous</button>
+      <button id="prevWeek">Previous</button>
       <input id="weekPicker" type="date" />
-      <button id="nextWeek">Next →</button>
-      <button id="copyWeek">Copy previous week</button>
+      <button id="nextWeek">Next</button>
       <button onclick="window.print()">Print</button>
     </div>
   </header>
@@ -27,7 +26,7 @@
       <input id="searchBox" placeholder="e.g. HK, KDB, DS" />
     </label>
     <button id="clearSearch">Clear</button>
-    <span id="saveStatus">Saved locally</span>
+    <span id="saveStatus">Loading live rota</span>
   </section>
 
   <main class="card">
@@ -57,11 +56,11 @@
 
   <section class="notes card">
     <h2>Notes</h2>
-    <textarea id="notes" placeholder="Add weekly notes for doctors or admin staff..."></textarea>
+    <textarea id="notes" readonly placeholder="No notes for this week."></textarea>
   </section>
 
   <footer>
-    <p>No login mock version. Changes are saved in this browser only using localStorage.</p>
+    <p>Live read-only rota for clinicians. Admin staff edit from the protected admin page.</p>
   </footer>
 
   <script src="app.js"></script>
