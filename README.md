@@ -21,8 +21,8 @@ Cloudflare Pages app for a GP practice room rota.
 Use these when connecting the GitHub repository to Cloudflare Pages:
 
 - Framework preset: None
-- Build command: leave blank
-- Build output directory: `.`
+- Build command: `npm run build`
+- Build output directory: `dist`
 - Production branch: `main`
 
 The D1 binding must be named `DB`.
