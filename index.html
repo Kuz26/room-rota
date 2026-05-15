@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GP Room Rota</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>GP Room Rota</h1>
+      <p>Weekly room allocation for doctors</p>
+    </div>
+    <div class="actions">
+      <button id="prevWeek">← Previous</button>
+      <input id="weekPicker" type="date" />
+      <button id="nextWeek">Next →</button>
+      <button id="copyWeek">Copy previous week</button>
+      <button onclick="window.print()">Print</button>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <label>
+      Search initials
+      <input id="searchBox" placeholder="e.g. HK, KDB, DS" />
+    </label>
+    <button id="clearSearch">Clear</button>
+    <span id="saveStatus">Saved locally</span>
+  </section>
+
+  <main class="card">
+    <div class="table-wrap">
+      <table id="rotaTable">
+        <thead>
+          <tr>
+            <th rowspan="2">Room</th>
+            <th colspan="2">Monday</th>
+            <th colspan="2">Tuesday</th>
+            <th colspan="2">Wednesday</th>
+            <th colspan="2">Thursday</th>
+            <th colspan="2">Friday</th>
+          </tr>
+          <tr>
+            <th>AM</th><th>PM</th>
+            <th>AM</th><th>PM</th>
+            <th>AM</th><th>PM</th>
+            <th>AM</th><th>PM</th>
+            <th>AM</th><th>PM</th>
+          </tr>
+        </thead>
+        <tbody id="rotaBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <section class="notes card">
+    <h2>Notes</h2>
+    <textarea id="notes" placeholder="Add weekly notes for doctors or admin staff..."></textarea>
+  </section>
+
+  <footer>
+    <p>No login mock version. Changes are saved in this browser only using localStorage.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
